@@ -1,0 +1,132 @@
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 -12rpx 40rpx rgba(16, 24, 40, 0.06), inset 0 1rpx 0 rgba(255, 255, 255, 0.95);
+  border-top: 1rpx solid rgba(60, 60, 67, 0.08);
+  padding: 10rpx 28rpx calc(12rpx + env(safe-area-inset-bottom));
+}
+
+.dock.dark {
+  background: rgba(18, 18, 22, 0.78);
+  box-shadow: 0 -12rpx 40rpx rgba(0, 0, 0, 0.45), inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.dock.immersive {
+  background: rgba(12, 12, 16, 0.7);
+  box-shadow: 0 -10rpx 36rpx rgba(0, 0, 0, 0.55), inset 0 1rpx 0 rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.tabbar-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 96rpx;
+}
+
+.tab-lens {
+  position: absolute;
+  top: 4rpx;
+  bottom: 4rpx;
+  width: 20%;
+  border-radius: 32rpx;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(31, 164, 79, 0.12);
+  box-shadow: inset 0 1rpx 2rpx rgba(255, 255, 255, 0.85), 0 4rpx 14rpx rgba(16, 24, 40, 0.06);
+  will-change: transform;
+}
+
+.dock.dark .tab-lens,
+.dock.immersive .tab-lens {
+  background: rgba(166, 232, 106, 0.16);
+  box-shadow: inset 0 1rpx 2rpx rgba(255, 255, 255, 0.14);
+}
+
+/* 静态 GPU 滑块关键帧（零 CSS 变量依赖，100% 兼容各版本微信 WebView） */
+@keyframes gm1a { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm1b { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm2a { from { transform: translate3d(-200%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm2b { from { transform: translate3d(-200%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm3a { from { transform: translate3d(-300%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm3b { from { transform: translate3d(-300%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm4a { from { transform: translate3d(-400%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gm4b { from { transform: translate3d(-400%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp1a { from { transform: translate3d(100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp1b { from { transform: translate3d(100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp2a { from { transform: translate3d(200%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp2b { from { transform: translate3d(200%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp3a { from { transform: translate3d(300%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp3b { from { transform: translate3d(300%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp4a { from { transform: translate3d(400%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes gp4b { from { transform: translate3d(400%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+
+.g-m1-a { animation: gm1a 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m1-b { animation: gm1b 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m2-a { animation: gm2a 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m2-b { animation: gm2b 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m3-a { animation: gm3a 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m3-b { animation: gm3b 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m4-a { animation: gm4a 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-m4-b { animation: gm4b 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p1-a { animation: gp1a 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p1-b { animation: gp1b 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p2-a { animation: gp2a 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p2-b { animation: gp2b 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p3-a { animation: gp3a 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p3-b { animation: gp3b 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p4-a { animation: gp4a 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.g-p4-b { animation: gp4b 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.tab-btn {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  color: #6c6c73;
+}
+
+.tab-btn-hover {
+  opacity: 0.72;
+}
+
+.dock.dark .tab-btn,
+.dock.immersive .tab-btn {
+  color: #98989f;
+}
+
+.tab-btn.on {
+  color: #168a41;
+}
+
+.dock.dark .tab-btn.on,
+.dock.immersive .tab-btn.on {
+  color: #a6e86a;
+}
+
+.tab-ic-img {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.tab-label {
+  font-size: 20rpx;
+  line-height: 24rpx;
+  font-weight: 500;
+}
+
+.tab-btn.on .tab-label {
+  font-weight: 700;
+}

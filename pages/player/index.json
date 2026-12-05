@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "comment-sheet": "/components/comment-sheet/index"
+  },
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#000000",
+  "disableScroll": true
+}

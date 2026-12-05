@@ -1,0 +1,13 @@
+<view class="tile {{rank > 0 ? 'is-rank' : ''}}" hover-class="tile-hover" hover-stay-time="80" bindtap="onTap" bindlongpress="onLongPress">
+  <view class="art-wrap">
+    <view wx:if="{{rank > 0}}" class="rank-pill {{rank <= 3 ? 'top' : ''}}">{{rank}}</view>
+    <view class="poster">
+      <image class="poster-img" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+      <view class="poster-shade"></view>
+      <view wx:if="{{badge}}" class="badge">{{badge}}</view>
+      <view wx:elif="{{item.count || item.episodes}}" class="count-badge">{{item.count || item.episodes}}集</view>
+    </view>
+  </view>
+  <text class="tile-title">{{item.title}}</text>
+  <text class="tile-meta">{{item.heat || item.category || (item.count ? item.count + '集' : '')}}</text>
+</view>

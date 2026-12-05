@@ -1,0 +1,53 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/feed/index",
+    "pages/rank/index",
+    "pages/browse/index",
+    "pages/me/index",
+    "pages/detail/index",
+    "pages/player/index",
+    "pages/search/index",
+    "pages/login/index",
+    "pages/board/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "绿果短剧",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#ffffff",
+    "onReachBottomDistance": 350
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#6c6c73",
+    "selectedColor": "#168a41",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/feed/index",
+        "text": "刷剧"
+      },
+      {
+        "pagePath": "pages/rank/index",
+        "text": "榜单"
+      },
+      {
+        "pagePath": "pages/browse/index",
+        "text": "分类"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2"
+}

@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "lg-navbar": "/components/navbar/index"
+  }
+}

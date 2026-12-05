@@ -1,0 +1,163 @@
+<view wx:if="{{show}}" class="sheet-mask" bindtap="onClose">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grab"></view>
+    <view class="sheet-head">
+      <view class="sheet-head-left">
+        <text class="sheet-title">全部评论</text>
+        <text wx:if="{{total}}" class="sheet-sub">{{total}}</text>
+      </view>
+      <view class="sheet-close" bindtap="onClose">
+        <image class="close-ic" src="/assets/icons/close-ink.png" mode="aspectFit" />
+      </view>
+    </view>
+
+    <scroll-view scroll-y class="sheet-body" bindscrolltolower="loadComments">
+      <view wx:if="{{loading && !items.length}}" class="cmt-empty">正在加载评论...</view>
+      <view wx:elif="{{!items.length}}" class="cmt-empty">暂无评论，来抢个沙发吧</view>
+
+      <view wx:for="{{items}}" wx:key="id" class="cmt-item">
+        <image wx:if="{{item.avatar}}" class="cmt-avatar" src="{{item.avatar}}" mode="aspectFill" lazy-load="true" />
+        <view wx:else class="cmt-avatar-fallback">{{item.avatarChar}}</view>
+
+        <view class="cmt-main">
+          <view class="cmt-top-row">
+            <text class="cmt-user">{{item.user}}</text>
+            <text class="cmt-time">{{item.timeText}}</text>
+          </view>
+          <view class="cmt-rich-text">
+            <block wx:for="{{item.segments}}" wx:for-item="seg" wx:key="index">
+              <text wx:if="{{seg.type === 'text'}}">{{seg.value}}</text>
+              <image wx:else class="inline-emo" src="{{seg.src}}" mode="aspectFit" />
+            </block>
+          </view>
+
+          <view wx:if="{{item.images.length}}" class="cmt-imgs">
+            <image
+              wx:for="{{item.images}}"
+              wx:for-item="img"
+              wx:key="*this"
+              class="cmt-img"
+              src="{{img}}"
+              mode="aspectFill"
+              data-current="{{img}}"
+              data-urls="{{item.images}}"
+              bindtap="onPreviewImg"
+            />
+          </view>
+
+          <view class="cmt-actions">
+            <view class="cmt-act-btn {{item.liked ? 'liked' : ''}}" data-index="{{index}}" bindtap="onToggleLike">
+              <image
+                class="cmt-act-ic"
+                src="/assets/icons/{{item.liked ? 'thumb-fill-accent' : 'thumb-muted'}}.png"
+                mode="aspectFit"
+              />
+              <text wx:if="{{item.likes > 0}}" class="cmt-act-txt">{{item.likes}}</text>
+            </view>
+            <view class="cmt-act-btn" data-index="{{index}}" bindtap="onStartReply">
+              <text class="cmt-act-txt">回复</text>
+            </view>
+          </view>
+
+          <view wx:if="{{item.replyCount > 0 || item.replies.length}}" class="reply-toggle" data-index="{{index}}" bindtap="onToggleReplies">
+            <text class="reply-toggle-txt">
+              {{item.repliesOpen ? '收起回复' : ('展开 ' + (item.replyCount || item.replies.length) + ' 条回复')}}
+            </text>
+
+          </view>
+
+          <view wx:if="{{item.repliesOpen}}" class="replies-box">
+            <view wx:if="{{item.repliesLoading && !item.replies.length}}" class="reply-loading">加载回复中...</view>
+            <view
+              wx:for="{{item.replies}}"
+              wx:for-item="rep"
+              wx:for-index="ridx"
+              wx:key="id"
+              class="reply-item"
+            >
+              <image wx:if="{{rep.avatar}}" class="rep-avatar" src="{{rep.avatar}}" mode="aspectFill" />
+              <view wx:else class="rep-avatar-fb">{{rep.avatarChar}}</view>
+              <view class="rep-body">
+                <view class="cmt-top-row">
+                  <text class="rep-user">{{rep.user}}</text>
+                  <text class="cmt-time">{{rep.timeText}}</text>
+                </view>
+                <view class="rep-rich-text">
+                  <block wx:for="{{rep.segments}}" wx:for-item="rseg" wx:key="index">
+                    <text wx:if="{{rseg.type === 'text'}}">{{rseg.value}}</text>
+                    <image wx:else class="inline-emo sm" src="{{rseg.src}}" mode="aspectFit" />
+                  </block>
+                </view>
+                <view class="cmt-actions">
+                  <view class="cmt-act-btn {{rep.liked ? 'liked' : ''}}" data-index="{{index}}" data-rindex="{{ridx}}" bindtap="onToggleLike">
+                    <image
+                      class="cmt-act-ic"
+                      src="/assets/icons/{{rep.liked ? 'thumb-fill-accent' : 'thumb-muted'}}.png"
+                      mode="aspectFit"
+                    />
+                    <text wx:if="{{rep.likes > 0}}" class="cmt-act-txt">{{rep.likes}}</text>
+                  </view>
+                  <view class="cmt-act-btn" data-index="{{index}}" data-rindex="{{ridx}}" bindtap="onStartReply">
+                          <text class="cmt-act-txt">回复</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+            <view wx:if="{{item.repliesMore}}" class="reply-more" data-index="{{index}}" bindtap="onMoreReplies">
+              查看更多回复
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部输入区：回复提示 + 图片预览条 + 表情面板 + 工具栏 -->
+    <view class="cmt-footer">
+      <view wx:if="{{replyTarget}}" class="replying-bar">
+        <text class="replying-txt">正在回复 @{{replyTarget.user}}</text>
+        <text class="replying-cancel" bindtap="onCancelReply">取消</text>
+      </view>
+
+      <view wx:if="{{attachedImages.length}}" class="attach-strip">
+        <view wx:for="{{attachedImages}}" wx:key="url" class="attach-thumb-wrap">
+          <image class="attach-thumb" src="{{item.url}}" mode="aspectFill" />
+          <view class="attach-rm" data-index="{{index}}" bindtap="onRemoveAttach">×</view>
+        </view>
+      </view>
+
+      <scroll-view wx:if="{{showEmoji}}" scroll-y class="emoji-panel">
+        <view class="emoji-grid">
+          <view
+            wx:for="{{emojiList}}"
+            wx:key="name"
+            class="emoji-cell"
+            data-code="{{item.code}}"
+            bindtap="onPickEmoji"
+          >
+            <image class="emoji-img" src="{{item.src}}" mode="aspectFit" lazy-load="true" />
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="cmt-input-bar">
+        <view class="tool-btn" bindtap="onToggleEmoji">
+          <image class="tool-ic" src="/assets/icons/emoji-{{showEmoji ? 'accent' : 'muted'}}.png" mode="aspectFit" />
+        </view>
+        <view class="tool-btn" bindtap="onChooseImage">
+          <image class="tool-ic" src="/assets/icons/image-muted.png" mode="aspectFit" />
+        </view>
+        <input
+          class="cmt-input"
+          placeholder="{{replyTarget ? ('回复 @' + replyTarget.user) : '写评论...'}}"
+          value="{{inputText}}"
+          bindinput="onInput"
+          confirm-type="send"
+          bindconfirm="onSend"
+        />
+        <view class="cmt-send-btn {{(inputText || attachedImages.length) && !sending ? 'on' : ''}}" bindtap="onSend">
+          <image class="send-ic" src="/assets/icons/send-{{(inputText || attachedImages.length) ? 'white' : 'muted'}}.png" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

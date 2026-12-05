@@ -1,0 +1,103 @@
+<view class="page-root me-canvas {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <lg-navbar title="我的" theme="{{theme}}" />
+
+  <!-- 极简高级感账号主卡（加载中展示骨架，避免已登录用户闪现「登录红果账号」） -->
+  <view wx:if="{{!accountReady}}" class="account-card">
+    <view class="account-row">
+      <view class="avatar-frame sk"></view>
+      <view class="account-meta">
+        <view class="sk-line sk" style="width:45%"></view>
+        <view class="sk-line short sk" style="width:72%;margin-top:12rpx"></view>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="account-card" hover-class="card-tap" hover-stay-time="80" bindtap="onGoLogin">
+    <view class="account-glow"></view>
+    <view class="account-row">
+      <view class="avatar-frame">
+        <image wx:if="{{loggedIn && profile && profile.avatar}}" class="avatar-img" src="{{profile.avatar}}" mode="aspectFill" />
+        <view wx:else class="avatar-mono">{{avatarChar}}</view>
+      </view>
+      <view class="account-meta">
+        <view class="account-title-row">
+          <text class="account-name">{{loggedIn && profile && profile.name ? profile.name : '登录红果账号'}}</text>
+          <view wx:if="{{loggedIn}}" class="synced-dot"></view>
+        </view>
+        <text class="account-sub">{{loggedIn ? ((profile && profile.signature) || '云端追剧与观看进度已同步') : '同步云端追剧、观看历史与预约'}}</text>
+      </view>
+      <view class="account-cta {{loggedIn ? 'ghost' : ''}}">
+        <text>{{loggedIn ? '切换' : '登录'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 片库分段导航（轻盈无框线设计） -->
+  <view class="lib-section">
+    <view class="lib-tabs">
+      <view class="lib-tab {{kind === 'history' ? 'on' : ''}}" data-kind="history" bindtap="onSwitchKind">
+        <text>观看历史</text>
+        <view wx:if="{{kind === 'history'}}" class="lib-tab-bar"></view>
+      </view>
+      <view class="lib-tab {{kind === 'favorites' ? 'on' : ''}}" data-kind="favorites" bindtap="onSwitchKind">
+        <text>我的追剧</text>
+        <view wx:if="{{kind === 'favorites'}}" class="lib-tab-bar"></view>
+      </view>
+      <view class="lib-tab {{kind === 'reservations' ? 'on' : ''}}" data-kind="reservations" bindtap="onSwitchKind">
+        <text>我的预约</text>
+        <view wx:if="{{kind === 'reservations'}}" class="lib-tab-bar"></view>
+      </view>
+      <view class="lib-spacer"></view>
+      <text wx:if="{{kind === 'history' && items.length && !loading}}" class="lib-clear" bindtap="onClearHistory">清空</text>
+    </view>
+
+    <view wx:if="{{kind === 'reservations'}}" class="res-chips">
+      <view class="chip {{resFilter === 'all' ? 'on' : ''}}" data-filter="all" bindtap="onSwitchResFilter">全部</view>
+      <view class="chip {{resFilter === 'online' ? 'on' : ''}}" data-filter="online" bindtap="onSwitchResFilter">已上线</view>
+      <view class="chip {{resFilter === 'upcoming' ? 'on' : ''}}" data-filter="upcoming" bindtap="onSwitchResFilter">待上线</view>
+    </view>
+
+    <view wx:if="{{loading && !items.length}}" class="grid-3" style="margin-top: 24rpx;">
+      <view wx:for="{{[1,2,3]}}" wx:key="*this">
+        <view class="sk-poster sk"></view>
+        <view class="sk-line sk"></view>
+      </view>
+    </view>
+
+    <view wx:elif="{{items.length}}" class="grid-3" style="margin-top: 20rpx;">
+      <poster-tile wx:for="{{items}}" wx:key="id" item="{{item}}" badge="{{item.badge}}" bind:longpress="onLongPressItem" bind:tapupcoming="onTapUpcoming" />
+    </view>
+
+    <view wx:else class="empty-minimal">
+      <view class="empty-ring">
+        <image class="empty-ic" src="/assets/icons/{{kind === 'history' ? 'play-muted' : (kind === 'favorites' ? 'star-muted' : 'list-muted')}}.png" mode="aspectFit" />
+      </view>
+      <text class="empty-h">
+        {{kind === 'history' ? '暂无观看记录' : (kind === 'favorites' ? '暂无追剧内容' : '暂无预约短剧')}}
+      </text>
+      <text class="empty-p">
+        {{kind === 'history' ? '看过的短剧会自动留在这里，随时续看' : (kind === 'favorites' ? '在详情页或刷剧流点「追剧」即可同步' : '预约待上线短剧，开播后方便直达')}}
+      </text>
+      <view class="empty-pill-btn" hover-class="card-tap" bindtap="onGoHome">去首页逛逛</view>
+    </view>
+  </view>
+
+  <!-- PC 同款待上线预约弹窗（点击待上线卡片直接弹窗预约/取消，不进空详情页） -->
+  <view wx:if="{{showSoonModal && soonItem}}" class="soon-mask" bindtap="onCloseSoonModal">
+    <view class="soon-card" catchtap="noop">
+      <view class="soon-top">
+        <image class="soon-cover" src="{{soonItem.cover}}" mode="aspectFill" />
+        <view class="soon-info">
+          <text class="soon-tag">{{soonItem.badge || '待上线'}}</text>
+          <text class="soon-title">{{soonItem.title}}</text>
+          <text class="soon-desc">{{soonItem.intro || '该剧暂未上线，预约后上线第一时间提醒你观看。'}}</text>
+        </view>
+      </view>
+      <view class="soon-acts">
+        <view class="soon-btn {{soonReserved ? 'ghost' : 'primary'}}" hover-class="card-tap" bindtap="onToggleSoonReserve">
+          {{soonReserved ? '已预约（取消）' : '立即预约'}}
+        </view>
+        <view class="soon-btn ghost" hover-class="card-tap" bindtap="onCloseSoonModal">关闭</view>
+      </view>
+    </view>
+  </view>
+</view>

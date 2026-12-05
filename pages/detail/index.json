@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "lg-navbar": "/components/navbar/index",
+    "comment-sheet": "/components/comment-sheet/index"
+  }
+}

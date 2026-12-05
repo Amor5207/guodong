@@ -1,0 +1,24 @@
+<view wx:if="{{!hidden}}" class="dock {{theme === 'dark' ? 'dark' : ''}} {{immersive ? 'immersive' : ''}}">
+  <view class="tabbar-track">
+    <view
+      class="tab-lens {{glideClass}}"
+      style="left: {{selected * 20}}%;"
+    ></view>
+    <view
+      wx:for="{{tabs}}"
+      wx:key="icon"
+      class="tab-btn {{selected === index ? 'on' : ''}}"
+      hover-class="tab-btn-hover"
+      hover-stay-time="60"
+      data-index="{{index}}"
+      bindtap="onTapTab"
+    >
+      <image
+        class="tab-ic-img"
+        src="/assets/icons/{{item.icon}}-{{selected === index ? ((theme === 'dark' || immersive) ? 'accent-dark' : 'accent') : ((theme === 'dark' || immersive) ? 'muted-dark' : 'muted')}}.png"
+        mode="aspectFit"
+      />
+      <text class="tab-label">{{item.text}}</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,574 @@
+<view class="theater-page">
+  <!-- 顶部极简透明返回栏（仅展示返回与剧名，不叠加集数胶囊） -->
+  <view wx:if="{{!isFullscreen}}" class="top-scrim {{cleanMode ? 'ui-hide-top' : ''}}">
+    <view class="top-bar" style="top: {{menuTop}}px; height: {{menuHeight}}px; padding-right: {{menuRightPadding}}px;">
+      <view class="back-circle" hover-class="dim" catchtap="onBack">
+        <image class="back-ic" src="/assets/icons/back-white.png" mode="aspectFit" />
+      </view>
+      <view class="top-meta">
+        <text class="top-title">第 {{current + 1}} 集</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 抖音同款全屏竖屏上下滑动切集（单活跃 <video> + 后端预热，彻底避免第一集解码冲突） -->
+  <swiper
+    class="ep-swiper"
+    vertical="{{true}}"
+    duration="180"
+    current="{{current}}"
+    bindchange="onSwiperChange"
+  >
+    <swiper-item wx:for="{{episodes}}" wx:key="vid" class="ep-slide">
+      <view class="stage" bindtap="onTapStage" bindlongpress="onLongPressStage" bindtouchend="onTouchEndStage" bindtouchcancel="onTouchEndStage">
+        <image
+          wx:if="{{(index === current && !videoReady) || (index !== current && index >= current - 1 && index <= current + 1)}}"
+          class="full-poster"
+          src="{{cover}}"
+          mode="aspectFill"
+        />
+        <video
+          wx:if="{{index >= current - 1 && index <= current + 1 && item.playUrl}}"
+          id="ep-video-{{index}}"
+          class="theater-video"
+          src="{{(isFullscreen && index === fsHostIdx && fsPlayUrl) ? fsPlayUrl : item.playUrl}}"
+          autoplay="{{index === current}}"
+          muted="{{index !== current}}"
+          loop="{{index === current && (hasOpenSheet || loopOne)}}"
+          controls="{{false}}"
+          show-center-play-btn="{{false}}"
+          show-fullscreen-btn="{{false}}"
+          enable-progress-gesture="{{true}}"
+          vslide-gesture-in-fullscreen="{{false}}"
+          custom-cache="{{false}}"
+          enable-danmu="{{false}}"
+          object-fit="{{objectFit}}"
+          data-index="{{index}}"
+          bindloadedmetadata="onLoadedMetadata"
+          bindplay="onVideoPlay"
+          bindpause="onVideoPause"
+          bindtimeupdate="onTimeUpdate"
+          bindended="onEnded"
+          binderror="onVideoError"
+          bindfullscreenchange="onFullscreenChange"
+        >
+          <!-- 横屏全屏专属：PC 对齐图标栏 + 清晰度/倍速/选集/更多弹窗 + 上下滑无缝切集 + 全屏弹幕 + 长按 2× -->
+          <view
+            wx:if="{{isFullscreen && index === fsHostIdx}}"
+            class="fs-layer"
+            catchtap="onTapFsStage"
+            bindlongpress="onLongPressStage"
+            bindtouchend="onTouchEndStage"
+            bindtouchcancel="onTouchEndStage"
+          >
+            <!-- 全屏表情弹幕层 -->
+            <view wx:if="{{danmakuOn && activeDanmaku.length}}" class="fs-danmaku-layer" style="height: {{fsDmAreaPct}}%; opacity: {{dmOpacity}};">
+              <view
+                wx:for="{{activeDanmaku}}"
+                wx:key="uid"
+                class="fs-dm-item {{paused ? 'paused' : ''}}"
+                style="top: {{item.topPx}}px; color: {{item.color}}; font-size: {{fsDmFontSize}}px; animation-duration: {{fsDmDuration}}s;"
+              >
+                <block wx:for="{{item.segments}}" wx:for-item="seg" wx:key="index">
+                  <image wx:if="{{seg.type === 'emoji'}}" class="fs-dm-emoji" style="width: {{fsDmEmoSize}}px; height: {{fsDmEmoSize}}px;" src="{{seg.src}}" mode="aspectFit" />
+                  <text wx:else class="dm-text">{{seg.value}}</text>
+                </block>
+              </view>
+            </view>
+
+            <!-- 全屏长按 2× 提示 -->
+            <view wx:if="{{longPressSpeed}}" class="fs-speed-pill">
+              <view class="fs-speed-dot"></view>
+              <text class="fs-speed-txt">2.0× 倍速</text>
+            </view>
+
+
+
+            <!-- 全屏暂停中心播放按钮 -->
+            <view wx:if="{{paused && !fsPanel}}" class="fs-center-play" catchtap="onFsTogglePlay">
+              <image class="fs-center-play-ic" src="/assets/icons/play-white.png" mode="aspectFit" />
+            </view>
+
+            <!-- 全屏顶栏（纯图标：返回、追剧、弹幕、选集、更多设置） -->
+            <view wx:if="{{fsHudVisible}}" class="fs-top" catchtap="noop">
+              <view class="fs-ic-btn" catchtap="onExitFullscreen">
+                <image class="fs-ic" src="/assets/icons/back-white.png" mode="aspectFit" />
+              </view>
+              <text class="fs-title">{{title}} · 第 {{(fsEpIdx >= 0 ? fsEpIdx : current) + 1}} 集</text>
+              <view class="fs-top-acts">
+                <view class="fs-ic-btn" catchtap="onToggleFav">
+                  <image class="fs-ic" src="/assets/icons/{{favorite ? 'star-fill-accent-dark' : 'star-white'}}.png" mode="aspectFit" />
+                </view>
+                <view class="fs-ic-btn" catchtap="onToggleDanmaku">
+                  <image class="fs-ic" src="/assets/icons/{{danmakuOn ? 'danmaku-accent-dark' : 'danmaku-off-white'}}.png" mode="aspectFit" />
+                </view>
+                <view class="fs-ic-btn {{fsPanel === 'eps' ? 'active' : ''}}" data-panel="eps" catchtap="onFsTogglePanel">
+                  <image class="fs-ic" src="/assets/icons/{{fsPanel === 'eps' ? 'eps-accent-dark' : 'eps-white'}}.png" mode="aspectFit" />
+                </view>
+                <view class="fs-ic-btn {{fsPanel === 'more' ? 'active' : ''}}" data-panel="more" catchtap="onFsTogglePanel">
+                  <image class="fs-ic" src="/assets/icons/gear-white.png" mode="aspectFit" />
+                </view>
+              </view>
+            </view>
+
+            <!-- 全屏底栏（播放/暂停、进度条、清晰度弹窗、倍速弹窗、画面比例、退出全屏） -->
+            <view wx:if="{{fsHudVisible}}" class="fs-bottom" catchtap="noop">
+              <view class="fs-scrubber-row">
+                <view class="fs-ic-btn" catchtap="onFsTogglePlay">
+                  <image class="fs-ic" src="/assets/icons/{{paused ? 'play-white' : 'pause-white'}}.png" mode="aspectFit" />
+                </view>
+                <text class="fs-time">{{currentTimeText}}</text>
+                <slider
+                  class="fs-slider"
+                  min="0"
+                  max="{{duration > 0 ? duration : 100}}"
+                  value="{{currentTime}}"
+                  activeColor="#a6e86a"
+                  backgroundColor="rgba(255,255,255,0.28)"
+                  block-size="11"
+                  block-color="#ffffff"
+                  bindchanging="onSliderChanging"
+                  bindchange="onSliderChange"
+                />
+                <text class="fs-time">{{durationText}}</text>
+                <view class="fs-chip {{fsPanel === 'quality' ? 'on' : ''}}" data-panel="quality" catchtap="onFsTogglePanel">{{quality}}</view>
+                <view class="fs-chip {{fsPanel === 'speed' ? 'on' : ''}}" data-panel="speed" catchtap="onFsTogglePanel">{{speed}}×</view>
+                <view class="fs-chip {{objectFit === 'cover' ? 'on' : ''}}" catchtap="onToggleFit">{{objectFit === 'cover' ? '充满' : '适应'}}</view>
+                <view class="fs-ic-btn" catchtap="onExitFullscreen">
+                  <image class="fs-ic" src="/assets/icons/exit-fs-white.png" mode="aspectFit" />
+                </view>
+              </view>
+            </view>
+
+            <!-- 全屏清晰度选择弹窗 -->
+            <view wx:if="{{fsPanel === 'quality'}}" class="fs-popup-drawer" catchtap="noop">
+              <view class="fs-ep-head">
+                <text class="fs-ep-title">选择清晰度</text>
+                <view class="fs-ic-btn sm" catchtap="onFsClosePanel">
+                  <image class="fs-ic sm" src="/assets/icons/close-white.png" mode="aspectFit" />
+                </view>
+              </view>
+              <scroll-view scroll-y class="fs-opt-list">
+                <view
+                  wx:for="{{qualityOpts}}"
+                  wx:key="val"
+                  class="fs-opt-item {{quality === item.val ? 'on' : ''}}"
+                  data-q="{{item.val}}"
+                  catchtap="onFsPickQuality"
+                >
+                  <text>{{item.val}}</text>
+                  <text class="fs-opt-sub">{{item.label}}</text>
+                </view>
+              </scroll-view>
+            </view>
+
+            <!-- 全屏倍速选择弹窗 -->
+            <view wx:if="{{fsPanel === 'speed'}}" class="fs-popup-drawer" catchtap="noop">
+              <view class="fs-ep-head">
+                <text class="fs-ep-title">播放倍速</text>
+                <view class="fs-ic-btn sm" catchtap="onFsClosePanel">
+                  <image class="fs-ic sm" src="/assets/icons/close-white.png" mode="aspectFit" />
+                </view>
+              </view>
+              <scroll-view scroll-y class="fs-opt-list">
+                <view
+                  wx:for="{{speeds}}"
+                  wx:key="*this"
+                  class="fs-opt-item {{speed === item ? 'on' : ''}}"
+                  data-speed="{{item}}"
+                  catchtap="onFsPickSpeed"
+                >
+                  <text>{{item}}×</text>
+                  <text wx:if="{{speed === item}}" class="fs-opt-sub">当前</text>
+                </view>
+                <view class="fs-opt-item {{speedLocked ? 'on' : ''}}" catchtap="onToggleSpeedLock">
+                  <text>锁定倍速</text>
+                  <text class="fs-opt-sub">{{speedLocked ? '已开启' : '已关闭'}}</text>
+                </view>
+              </scroll-view>
+            </view>
+
+            <!-- 全屏右侧选集抽屉（全屏内直接切集，无需退回竖屏） -->
+            <view wx:if="{{fsPanel === 'eps'}}" class="fs-ep-drawer" catchtap="noop">
+              <view class="fs-ep-head">
+                <text class="fs-ep-title">选集（共 {{episodes.length}} 集）</text>
+                <view class="fs-ic-btn sm" catchtap="onFsClosePanel">
+                  <image class="fs-ic sm" src="/assets/icons/close-white.png" mode="aspectFit" />
+                </view>
+              </view>
+              <scroll-view wx:if="{{epRanges.length > 1}}" scroll-x class="fs-ep-ranges" show-scrollbar="{{false}}">
+                <view class="fs-ep-ranges-in">
+                  <view
+                    wx:for="{{epRanges}}"
+                    wx:key="label"
+                    class="fs-range-chip {{activeEpRange === index ? 'on' : ''}}"
+                    data-index="{{index}}"
+                    catchtap="onPickEpRange"
+                  >{{item.label}}</view>
+                </view>
+              </scroll-view>
+              <scroll-view scroll-y class="fs-ep-scroll">
+                <view class="fs-ep-grid">
+                  <view
+                    wx:for="{{visibleEpisodes}}"
+                    wx:key="vid"
+                    class="fs-ep-tile {{(item.index - 1) === (fsEpIdx >= 0 ? fsEpIdx : current) ? 'on' : ''}}"
+                    data-epindex="{{item.index - 1}}"
+                    catchtap="onFsPickEp"
+                  >{{item.index}}</view>
+                </view>
+              </scroll-view>
+            </view>
+
+            <!-- 全屏更多设置弹窗（对齐 PC 端：画面比例、循环、连播、弹幕字号/透明/密度） -->
+            <view wx:if="{{fsPanel === 'more'}}" class="fs-popup-drawer wide" catchtap="noop">
+              <view class="fs-ep-head">
+                <text class="fs-ep-title">播放设置</text>
+                <view class="fs-ic-btn sm" catchtap="onFsClosePanel">
+                  <image class="fs-ic sm" src="/assets/icons/close-white.png" mode="aspectFit" />
+                </view>
+              </view>
+              <scroll-view scroll-y class="fs-more-scroll">
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">画面比例</text>
+                  <view class="fs-more-pills">
+                    <view class="fs-mini-pill {{objectFit === 'contain' ? 'on' : ''}}" data-fit="contain" catchtap="onSetFit">适应</view>
+                    <view class="fs-mini-pill {{objectFit === 'cover' ? 'on' : ''}}" data-fit="cover" catchtap="onSetFit">充满屏幕</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">自动连播</text>
+                  <view class="fs-more-pills">
+                    <view class="fs-mini-pill {{autoNext ? 'on' : ''}}" catchtap="onToggleAutoNext">{{autoNext ? '已开启' : '已关闭'}}</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">单集循环</text>
+                  <view class="fs-more-pills">
+                    <view class="fs-mini-pill {{loopOne ? 'on' : ''}}" catchtap="onToggleLoopOne">{{loopOne ? '已开启' : '已关闭'}}</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">弹幕字号</text>
+                  <view class="fs-more-pills">
+                    <view wx:for="{{dmFontOpts}}" wx:key="label" class="fs-mini-pill {{dmFontIdx === index ? 'on' : ''}}" data-index="{{index}}" catchtap="onPickDmFont">{{item.label}}</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">弹幕透明</text>
+                  <view class="fs-more-pills">
+                    <view wx:for="{{dmOpacityOpts}}" wx:key="label" class="fs-mini-pill {{dmOpacity === item.val ? 'on' : ''}}" data-val="{{item.val}}" catchtap="onPickDmOpacity">{{item.label}}</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">弹幕速度</text>
+                  <view class="fs-more-pills">
+                    <view wx:for="{{dmSpeedOpts}}" wx:key="label" class="fs-mini-pill {{dmSpeedIdx === index ? 'on' : ''}}" data-index="{{index}}" catchtap="onPickDmSpeed">{{item.label}}</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">弹幕密度</text>
+                  <view class="fs-more-pills">
+                    <view wx:for="{{dmDensityOpts}}" wx:key="label" class="fs-mini-pill {{dmDensityIdx === index ? 'on' : ''}}" data-index="{{index}}" catchtap="onPickDmDensity">{{item.label}}</view>
+                  </view>
+                </view>
+                <view class="fs-more-row">
+                  <text class="fs-more-lbl">显示区域</text>
+                  <view class="fs-more-pills">
+                    <view wx:for="{{dmAreaOpts}}" wx:key="label" class="fs-mini-pill {{dmAreaIdx === index ? 'on' : ''}}" data-index="{{index}}" catchtap="onPickDmArea">{{item.label}}</view>
+                  </view>
+                </view>
+              </scroll-view>
+            </view>
+          </view>
+        </video>
+        <view wx:if="{{index === current && paused && !isFullscreen}}" class="center-pause">
+          <image class="center-play-ic" src="/assets/icons/play-white.png" mode="aspectFit" />
+        </view>
+
+        <!-- 随视频一起上下滑动的控件与剧集信息（仅渲染当前与前后相邻 3 集，保证流畅） -->
+        <block wx:if="{{!isFullscreen && index >= current - 1 && index <= current + 1}}">
+          <view wx:if="{{index === current && videoReady && isLandscape && !cleanMode}}" class="landscape-fs-wrap">
+            <view class="landscape-fs-btn" hover-class="dim" catchtap="onEnterFullscreen">
+              <image class="fs-ic" src="/assets/icons/fullscreen-white.png" mode="aspectFit" />
+              <text class="fs-txt">全屏观看</text>
+            </view>
+          </view>
+
+          <view class="bottom-scrim {{cleanMode ? 'ui-hide-fade' : ''}}"></view>
+
+          <view class="side-rail {{cleanMode ? 'ui-hide-right' : ''}}" catchtap="noop">
+            <view class="side-btn" hover-class="dim" catchtap="onToggleFav">
+              <view class="side-circle {{favorite ? 'liked' : ''}}">
+                <image class="side-ic" src="/assets/icons/{{favorite ? 'star-fill-accent-dark' : 'star-white'}}.png" mode="aspectFit" />
+              </view>
+              <text class="side-lbl">{{favorite ? '已追剧' : '追剧'}}</text>
+            </view>
+
+            <view class="side-btn" hover-class="dim" catchtap="onOpenComments">
+              <view class="side-circle">
+                <image class="side-ic" src="/assets/icons/bubble-white.png" mode="aspectFit" />
+              </view>
+              <text class="side-lbl">评论</text>
+            </view>
+
+            <view class="side-btn" hover-class="dim" catchtap="onOpenMoreSheet">
+              <view class="side-circle">
+                <image class="side-ic" src="/assets/icons/gear-white.png" mode="aspectFit" />
+              </view>
+              <text class="side-lbl">设置</text>
+            </view>
+          </view>
+
+          <view class="bottom-dock {{cleanMode ? 'ui-hide-bottom' : ''}}" catchtap="noop">
+            <view class="ep-caption">
+              <text class="caption-title">{{title}}</text>
+              <text wx:if="{{intro}}" class="caption-sub">{{intro}}</text>
+            </view>
+
+            <view class="scrubber-row">
+              <text class="time-txt">{{index === current ? currentTimeText : '00:00'}}</text>
+              <slider
+                class="scrubber"
+                min="0"
+                max="{{index === current && duration > 0 ? duration : 100}}"
+                value="{{index === current ? currentTime : 0}}"
+                activeColor="#a6e86a"
+                backgroundColor="rgba(255,255,255,0.22)"
+                block-size="12"
+                block-color="#ffffff"
+                bindchanging="onSliderChanging"
+                bindchange="onSliderChange"
+              />
+              <text class="time-txt">{{index === current ? durationText : '00:00'}}</text>
+            </view>
+
+            <view class="dock-bar">
+              <view class="dock-ep-trigger" hover-class="dim" catchtap="onOpenEpSheet">
+                <image class="dock-ic" src="/assets/icons/eps-accent-dark.png" mode="aspectFit" />
+                <text class="dock-ep-txt">选集 · 第 {{index + 1}} / {{episodes.length}} 集</text>
+                <image class="dock-chev" src="/assets/icons/chev-white.png" mode="aspectFit" />
+              </view>
+              <view class="dock-clean-btn" hover-class="dim" catchtap="onToggleClean">
+                <text class="dock-clean-txt">清屏</text>
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <!-- 长按 2× 倍速顶部提示 -->
+  <view wx:if="{{longPressSpeed && !isFullscreen}}" class="speed-toast">
+    <view class="speed-dot"></view>
+    <text class="speed-toast-txt">2.0× 倍速播放中</text>
+  </view>
+
+  <!-- 自定义表情弹幕层（避开顶部导航栏，支持渲染 [表情] 图片） -->
+  <view wx:if="{{danmakuOn && !isFullscreen && activeDanmaku.length}}" class="danmaku-layer" style="height: {{dmLayerHeight}}rpx; opacity: {{dmOpacity}};">
+    <view
+      wx:for="{{activeDanmaku}}"
+      wx:key="uid"
+      class="dm-item {{paused ? 'paused' : ''}}"
+      style="top: {{item.topRpx}}rpx; color: {{item.color}}; font-size: {{dmFontSize}}rpx; animation-duration: {{dmDuration}}s;"
+    >
+      <block wx:for="{{item.segments}}" wx:for-item="seg" wx:key="index">
+        <image wx:if="{{seg.type === 'emoji'}}" class="dm-emoji" style="width: {{dmEmoSize}}rpx; height: {{dmEmoSize}}rpx;" src="{{seg.src}}" mode="aspectFit" />
+        <text wx:else class="dm-text">{{seg.value}}</text>
+      </block>
+    </view>
+  </view>
+
+  <view wx:if="{{cleanMode && !isFullscreen}}" class="exit-clean-pill" style="top: {{menuTop}}px; height: {{menuHeight}}px;" hover-class="dim" catchtap="onToggleClean">
+    <view class="exit-clean-dot"></view>
+    <text class="exit-clean-txt">退出清屏</text>
+  </view>
+
+  <!-- 亮色选集抽屉 -->
+  <view wx:if="{{showEpSheet}}" class="sheet-mask" bindtap="onCloseEpSheet">
+    <view class="light-sheet" catchtap="noop">
+      <view class="sheet-grab"></view>
+      <view class="sheet-head">
+        <view class="sheet-head-left">
+          <text class="sheet-title">{{title}}</text>
+          <text class="sheet-sub">共 {{episodes.length}} 集</text>
+        </view>
+        <view class="sheet-x" bindtap="onCloseEpSheet">
+          <image class="x-ic" src="/assets/icons/close-ink.png" mode="aspectFit" />
+        </view>
+      </view>
+      <scroll-view wx:if="{{epRanges.length > 1}}" scroll-x scroll-with-animation="{{true}}" scroll-left="{{rangeScrollLeft}}" class="range-bar" show-scrollbar="{{false}}">
+        <view class="range-inner">
+          <view
+            wx:for="{{epRanges}}"
+            wx:key="label"
+            id="ep-range-{{index}}"
+            class="range-chip {{activeEpRange === index ? 'on' : ''}}"
+            data-index="{{index}}"
+            bindtap="onPickEpRange"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+      <scroll-view scroll-y class="ep-scroll">
+        <view class="ep-grid">
+          <view
+            wx:for="{{visibleEpisodes}}"
+            wx:key="vid"
+            class="ep-tile {{(item.index - 1) === current ? 'on' : ''}}"
+            data-epindex="{{item.index - 1}}"
+            bindtap="onPickEp"
+          >
+            <text>{{item.index}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 亮色极简播放设置抽屉（仅保留播放设置，不夹杂发送弹幕） -->
+  <view wx:if="{{showMoreSheet}}" class="sheet-mask" bindtap="onCloseMoreSheet">
+    <view class="light-sheet compact" catchtap="noop">
+      <view class="sheet-grab"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">播放设置</text>
+        <view class="sheet-x" bindtap="onCloseMoreSheet">
+          <image class="x-ic" src="/assets/icons/close-ink.png" mode="aspectFit" />
+        </view>
+      </view>
+      <scroll-view scroll-y class="more-scroll">
+        <view class="more-body">
+          <!-- 分组 1：播放控制（倍速 + 清晰度 5 列严格对齐） -->
+          <view class="set-card">
+            <view class="set-block">
+              <view class="set-row-head">
+                <text class="set-title">播放倍速</text>
+                <view class="lock-switch-row" bindtap="onToggleSpeedLock">
+                  <text class="lock-switch-txt">锁定倍速</text>
+                  <view class="mini-switch {{speedLocked ? 'on' : ''}}">
+                    <view class="mini-knob"></view>
+                  </view>
+                </view>
+              </view>
+              <view class="seg-grid-5">
+                <view
+                  wx:for="{{speeds}}"
+                  wx:key="*this"
+                  class="seg-btn {{speed === item ? 'on' : ''}}"
+                  data-speed="{{item}}"
+                  bindtap="onPickSpeedChip"
+                >{{item}}×</view>
+              </view>
+            </view>
+
+            <view class="set-divider"></view>
+
+            <view class="set-block">
+              <view class="set-row-head">
+                <text class="set-title">清晰度</text>
+              </view>
+              <view class="seg-grid-5">
+                <view
+                  wx:for="{{qualities}}"
+                  wx:key="*this"
+                  class="seg-btn {{quality === item ? 'on' : ''}}"
+                  data-q="{{item}}"
+                  bindtap="onPickQualityChip"
+                >{{item}}</view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 分组 2：弹幕设置 -->
+          <view class="set-card">
+            <view class="set-row-head">
+              <text class="set-title">弹幕显示</text>
+              <view class="lock-switch-row" bindtap="onToggleDanmaku">
+                <view class="mini-switch {{danmakuOn ? 'on' : ''}}">
+                  <view class="mini-knob"></view>
+                </view>
+              </view>
+            </view>
+
+            <block wx:if="{{danmakuOn}}">
+              <view class="set-divider"></view>
+              <view class="dm-sub-row">
+                <text class="dm-sub-lbl">字号</text>
+                <view class="dm-sub-chips">
+                  <view wx:for="{{dmFontOpts}}" wx:key="label" class="dm-chip {{dmFontIdx === index ? 'on' : ''}}" data-index="{{index}}" bindtap="onPickDmFont">{{item.label}}</view>
+                </view>
+              </view>
+              <view class="dm-sub-row">
+                <text class="dm-sub-lbl">透明</text>
+                <view class="dm-sub-chips">
+                  <view wx:for="{{dmOpacityOpts}}" wx:key="label" class="dm-chip {{dmOpacity === item.val ? 'on' : ''}}" data-val="{{item.val}}" bindtap="onPickDmOpacity">{{item.label}}</view>
+                </view>
+              </view>
+              <view class="dm-sub-row">
+                <text class="dm-sub-lbl">密度</text>
+                <view class="dm-sub-chips">
+                  <view wx:for="{{dmDensityOpts}}" wx:key="label" class="dm-chip {{dmDensityIdx === index ? 'on' : ''}}" data-index="{{index}}" bindtap="onPickDmDensity">{{item.label}}</view>
+                </view>
+              </view>
+              <view class="dm-sub-row">
+                <text class="dm-sub-lbl">速度</text>
+                <view class="dm-sub-chips">
+                  <view wx:for="{{dmSpeedOpts}}" wx:key="label" class="dm-chip {{dmSpeedIdx === index ? 'on' : ''}}" data-index="{{index}}" bindtap="onPickDmSpeed">{{item.label}}</view>
+                </view>
+              </view>
+              <view class="dm-sub-row">
+                <text class="dm-sub-lbl">区域</text>
+                <view class="dm-sub-chips">
+                  <view wx:for="{{dmAreaOpts}}" wx:key="label" class="dm-chip {{dmAreaIdx === index ? 'on' : ''}}" data-index="{{index}}" bindtap="onPickDmArea">{{item.label}}</view>
+                </view>
+              </view>
+            </block>
+          </view>
+
+          <!-- 分组 3：画面与偏好 -->
+          <view class="set-card">
+            <view class="pref-row">
+              <text class="pref-lbl">画面比例</text>
+              <view class="pref-seg-2" bindtap="onToggleFit">
+                <view class="pref-seg-item {{objectFit === 'contain' ? 'on' : ''}}">适应</view>
+                <view class="pref-seg-item {{objectFit === 'cover' ? 'on' : ''}}">铺满</view>
+              </view>
+            </view>
+            <view class="set-divider"></view>
+            <view class="pref-row">
+              <text class="pref-lbl">自动连播</text>
+              <view class="lock-switch-row" bindtap="onToggleAutoNext">
+                <view class="mini-switch {{autoNext ? 'on' : ''}}">
+                  <view class="mini-knob"></view>
+                </view>
+              </view>
+            </view>
+            <view class="set-divider"></view>
+            <view class="pref-row">
+              <text class="pref-lbl">清屏观看</text>
+              <view class="pref-action-pill" bindtap="onToggleClean">进入清屏</view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <comment-sheet
+    show="{{showComments}}"
+    seriesId="{{seriesId}}"
+    vid="{{currentVid}}"
+    title="{{title}}"
+    theme="light"
+    bind:close="onCloseComments"
+  />
+
+  <!-- 清屏状态下拦截系统返回键/侧滑手势，先退出清屏而非关闭播放页 -->
+  <page-container
+    show="{{cleanMode && !isFullscreen}}"
+    overlay="{{false}}"
+    duration="{{0}}"
+    custom-style="background:transparent;pointer-events:none;width:0;height:0;"
+    bind:beforeleave="onCleanSystemBack"
+  />
+</view>

@@ -1,0 +1,139 @@
+<view class="page-root no-tab detail-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 模糊海报背景 -->
+  <view class="detail-bg">
+    <image wx:if="{{series.cover}}" class="detail-bg-img" src="{{series.cover}}" mode="aspectFill" />
+    <view class="detail-bg-fade"></view>
+  </view>
+
+  <lg-navbar title="{{showNavTitle ? series.title : ''}}" showBack="{{true}}" transparent="{{!showNavTitle}}" theme="light" />
+  <view wx:if="{{!showNavTitle}}" style="height: {{navTotalHeight}}px;"></view>
+
+  <view class="detail-content">
+    <view class="detail-head">
+      <view class="detail-poster">
+        <image class="detail-poster-img" src="{{series.cover}}" mode="aspectFill" />
+      </view>
+      <view class="detail-meta">
+        <text class="detail-title">{{series.title || '加载中...'}}</text>
+        <view class="pills">
+          <text wx:if="{{!loading && !episodes.length}}" class="pill soon">{{publishText || '待上线'}}</text>
+          <text wx:elif="{{series.count}}" class="pill">全 {{series.count}} 集</text>
+          <text wx:if="{{series.heat}}" class="pill">{{series.heat}}</text>
+          <text wx:if="{{detail && detail.seasonIndex}}" class="pill">第 {{detail.seasonIndex}} 季</text>
+          <text wx:if="{{favorite}}" class="pill accent">追剧中</text>
+        </view>
+        <view wx:if="{{loading}}" class="intro-sk-wrap">
+          <view class="sk-line sk" style="width:94%"></view>
+          <view class="sk-line sk" style="width:78%"></view>
+        </view>
+        <view wx:else class="intro {{introOpen ? 'open' : ''}}" bindtap="onToggleIntro">
+          {{(detail && detail.intro) || '暂无简介'}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 紧凑单行操作栏：加载中展示不可点骨架占位，加载完再呈现真实状态 -->
+    <view wx:if="{{loading}}" class="detail-action-bar">
+      <view class="play-cta-sk sk"></view>
+      <view class="icon-action-sk sk"></view>
+      <view class="icon-action-sk sk"></view>
+    </view>
+    <view wx:else class="detail-action-bar">
+      <view wx:if="{{!episodes.length}}" class="play-cta {{reserved ? 'reserved' : ''}}" hover-class="tap-dim" bindtap="onToggleReserve">
+        <text class="cta-txt">{{reserved ? '已预约（点击取消）' : '预约上线提醒'}}</text>
+      </view>
+      <view wx:else class="play-cta" hover-class="tap-dim" bindtap="onPlayPrimary">
+        <image class="cta-ic" src="/assets/icons/play-white.png" mode="aspectFit" />
+        <text class="cta-txt">{{lastEpisode > 0 ? '继续播放 第 ' + lastEpisode + ' 集' : '立即观看'}}</text>
+      </view>
+      <view class="icon-action {{favorite ? 'on' : ''}}" hover-class="tap-dim" bindtap="onToggleFav">
+        <image class="act-ic" src="/assets/icons/{{favorite ? (theme === 'dark' ? 'star-fill-accent-dark' : 'star-fill-accent') : (theme === 'dark' ? 'star-white' : 'star-ink')}}.png" mode="aspectFit" />
+        <text class="act-lbl">{{favorite ? '已追' : '追剧'}}</text>
+      </view>
+      <view class="icon-action" hover-class="tap-dim" bindtap="onOpenComments">
+        <image class="act-ic" src="/assets/icons/bubble-{{theme === 'dark' ? 'white' : 'ink'}}.png" mode="aspectFit" />
+        <text class="act-lbl">评论</text>
+      </view>
+    </view>
+
+    <!-- 选集与分季面板（待上线剧集隐藏空选集，仅在多季时展示分季切换） -->
+    <view wx:if="{{loading || episodes.length || seasons.length > 1}}" class="section ep-section">
+      <view class="section-head">
+        <view class="section-title-wrap">
+          <text class="section-title">{{episodes.length || loading ? '选集' : '选择分季'}}</text>
+          <text wx:if="{{episodes.length}}" class="section-sub">共 {{episodes.length}} 集</text>
+        </view>
+      </view>
+
+      <scroll-view wx:if="{{seasons.length > 1}}" scroll-x scroll-with-animation="{{true}}" scroll-left="{{seasonScrollLeft}}" class="chips-scroll season-chips" show-scrollbar="{{false}}">
+        <view class="chips-inner">
+          <view
+            wx:for="{{seasons}}"
+            wx:key="id"
+            id="season-{{index}}"
+            class="season-chip {{item.id === seriesId ? 'on' : ''}} {{item.isUpcoming ? 'upcoming' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSwitchSeason"
+          ><text>{{item.seasonLabel}}</text><text wx:if="{{item.isUpcoming}}" class="season-soon-tag">待上线</text></view>
+        </view>
+      </scroll-view>
+
+      <scroll-view wx:if="{{ranges.length > 1}}" scroll-x class="chips-scroll ep-ranges" show-scrollbar="{{false}}">
+        <view class="chips-inner">
+          <view
+            wx:for="{{ranges}}"
+            wx:key="label"
+            class="chip {{activeRange === index ? 'on' : ''}}"
+            data-index="{{index}}"
+            bindtap="onPickRange"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{loading && !episodes.length}}" class="ep-grid">
+        <view wx:for="{{[1,2,3,4,5,6,7,8,9,10]}}" wx:key="*this" class="ep-btn sk"></view>
+      </view>
+      <view wx:elif="{{episodes.length}}" class="ep-grid">
+        <view
+          wx:for="{{visibleEpisodes}}"
+          wx:key="vid"
+          class="ep-btn {{(item.index - 1) === lastIndex ? 'on' : ''}}"
+          hover-class="tap-dim"
+          data-index="{{item.index - 1}}"
+          bindtap="onPickEpisode"
+        >
+          {{item.index}}
+        </view>
+      </view>
+      <view wx:else class="soon-empty-tip">本季暂未上线，可点击上方预约开播提醒或切换已上线分季</view>
+    </view>
+  </view>
+
+  <comment-sheet
+    show="{{showComments}}"
+    seriesId="{{seriesId}}"
+    title="{{series.title || '剧评'}}"
+    theme="light"
+    bind:close="onCloseComments"
+  />
+
+  <!-- 待上线分季预约弹窗（不跳入空白详情页） -->
+  <view wx:if="{{showSoonModal && soonItem}}" class="soon-mask" bindtap="onCloseSoonModal">
+    <view class="soon-card" catchtap="noop">
+      <view class="soon-top">
+        <image class="soon-cover" src="{{soonItem.cover}}" mode="aspectFill" />
+        <view class="soon-info">
+          <text class="soon-tag">{{soonItem.publishText || '待上线'}}</text>
+          <text class="soon-title">{{soonItem.title}}</text>
+          <text class="soon-desc">{{soonItem.intro || (soonLoading ? '正在加载剧集信息...' : '该季暂未上线，预约后上线第一时间提醒你观看。')}}</text>
+        </view>
+      </view>
+      <view class="soon-acts">
+        <view class="soon-btn {{soonLoading ? 'disabled' : (soonReserved ? 'ghost' : 'primary')}}" hover-class="{{soonLoading ? '' : 'tap-dim'}}" bindtap="onToggleSoonReserve">
+          {{soonLoading ? '查询状态中...' : (soonReserved ? '已预约（取消）' : '立即预约')}}
+        </view>
+        <view class="soon-btn ghost" hover-class="tap-dim" bindtap="onCloseSoonModal">关闭</view>
+      </view>
+    </view>
+  </view>
+</view>

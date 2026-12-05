@@ -1,0 +1,391 @@
+/* ============================================================
+   绿果短剧 Design Tokens — 1:1 移植自 lvguo-core companion.html
+   iOS Liquid Glass 液态玻璃风格，浅色默认 + 深色主题
+   ============================================================ */
+page {
+  --bg: #ffffff;
+  --bg-rgb: 255, 255, 255;
+  --grouped: #f2f2f7;
+  --surface: #ffffff;
+  --raised: #f5f5f7;
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-2: rgba(118, 118, 128, 0.08);
+  --fill-3: rgba(118, 118, 128, 0.2);
+  --sep: rgba(60, 60, 67, 0.08);
+  --t1: #0e0e11;
+  --t2: #6c6c73;
+  --t3: #a3a3ab;
+  --accent: #1fa44f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(31, 164, 79, 0.12);
+  --accent-text: #168a41;
+  --danger: #e5484d;
+  --bar: rgba(255, 255, 255, 0.84);
+  --bar-solid: rgba(249, 249, 251, 0.94);
+  --bar-line: rgba(0, 0, 0, 0.06);
+  --seg-on: #ffffff;
+  --skeleton: rgba(118, 118, 128, 0.12);
+  --shadow: 0 24rpx 64rpx rgba(15, 23, 42, 0.14);
+  --shadow-sm: 0 4rpx 16rpx rgba(15, 23, 42, 0.08);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-dock: rgba(255, 255, 255, 0.9);
+  --glass-lens: rgba(255, 255, 255, 0.88);
+  --glass-rim: rgba(255, 255, 255, 1);
+  --glass-shadow: 0 20rpx 60rpx rgba(16, 24, 40, 0.12), 0 2rpx 6rpx rgba(16, 24, 40, 0.08);
+  --g: 40rpx;
+
+  background-color: var(--bg);
+  color: var(--t1);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 30rpx;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.theme-dark {
+  --bg: #000000;
+  --bg-rgb: 0, 0, 0;
+  --grouped: #000000;
+  --surface: #1c1c1e;
+  --raised: #141416;
+  --fill: rgba(118, 118, 128, 0.24);
+  --fill-2: rgba(118, 118, 128, 0.16);
+  --fill-3: rgba(118, 118, 128, 0.32);
+  --sep: rgba(235, 235, 245, 0.08);
+  --t1: #f5f5f7;
+  --t2: #98989f;
+  --t3: #5e5e65;
+  --accent: #a6e86a;
+  --accent-ink: #0b1f0e;
+  --accent-soft: rgba(166, 232, 106, 0.15);
+  --accent-text: #a6e86a;
+  --danger: #ff6961;
+  --bar: rgba(22, 22, 24, 0.84);
+  --bar-solid: rgba(36, 36, 38, 0.94);
+  --bar-line: rgba(255, 255, 255, 0.06);
+  --seg-on: #636366;
+  --skeleton: rgba(118, 118, 128, 0.2);
+  --shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4rpx 16rpx rgba(0, 0, 0, 0.4);
+  --glass: rgba(40, 40, 44, 0.78);
+  --glass-dock: rgba(18, 18, 22, 0.9);
+  --glass-lens: rgba(255, 255, 255, 0.18);
+  --glass-rim: rgba(255, 255, 255, 0.36);
+  --glass-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5), 0 2rpx 6rpx rgba(0, 0, 0, 0.3);
+
+  background-color: var(--bg);
+  color: var(--t1);
+}
+
+view, scroll-view, text, image, button, input {
+  box-sizing: border-box;
+}
+
+.page-root {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--t1);
+  padding-bottom: calc(156rpx + env(safe-area-inset-bottom));
+}
+
+.page-root.no-tab {
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.page-root.grouped {
+  background-color: var(--grouped);
+}
+
+/* ============================================================ Section */
+.section {
+  margin-top: 56rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 0 var(--g) 24rpx;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: baseline;
+}
+
+.section-title {
+  font-size: 42rpx;
+  line-height: 52rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+  color: var(--t1);
+}
+
+.section-sub {
+  font-size: 26rpx;
+  color: var(--t2);
+  font-weight: 400;
+  margin-left: 12rpx;
+}
+
+.section-link {
+  color: var(--accent-text);
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+/* ============================================================ Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  height: 88rpx;
+  padding: 0 40rpx;
+  border-radius: 999rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-light {
+  background: #ffffff;
+  color: #0e0e11;
+}
+
+.btn-glass {
+  background: rgba(0, 0, 0, 0.38);
+  color: #ffffff;
+  border: 1rpx solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-fill {
+  background: var(--fill);
+  color: var(--t1);
+}
+
+.btn-fill.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.btn-block {
+  display: flex;
+  width: 100%;
+  height: 98rpx;
+  border-radius: 28rpx;
+  font-size: 34rpx;
+}
+
+.pressable:active {
+  transform: scale(0.97);
+  opacity: 0.86;
+}
+
+/* ============================================================ Chips / Tabs / Segmented */
+.tabs-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.tabs-inner {
+  display: inline-flex;
+  gap: 44rpx;
+  padding: 0 var(--g);
+}
+
+.tab-item {
+  position: relative;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--t3);
+  padding: 12rpx 0 18rpx;
+  white-space: nowrap;
+}
+
+.tab-item.on {
+  color: var(--t1);
+}
+
+.tab-item.on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6rpx;
+  border-radius: 4rpx;
+  background: var(--accent);
+}
+
+.chips-scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.chips-inner {
+  display: inline-flex;
+  gap: 16rpx;
+  padding: 0 var(--g);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60rpx;
+  padding: 0 26rpx;
+  border-radius: 30rpx;
+  background: var(--fill-2);
+  font-size: 28rpx;
+  color: var(--t1);
+  white-space: nowrap;
+}
+
+.chip.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.seg {
+  display: flex;
+  padding: 4rpx;
+  border-radius: 20rpx;
+  background: var(--fill);
+}
+
+.seg-btn {
+  flex: 1;
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--t1);
+  text-align: center;
+}
+
+.seg-btn.on {
+  background: var(--seg-on);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+
+/* ============================================================ Poster Grid & Skeleton */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36rpx 22rpx;
+  padding: 0 var(--g);
+}
+
+.list-end {
+  text-align: center;
+  padding: 44rpx var(--g) 20rpx;
+  color: var(--t2);
+  font-size: 26rpx;
+}
+
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 120rpx 64rpx 40rpx;
+}
+
+.empty-glyph {
+  width: 148rpx;
+  height: 148rpx;
+  border-radius: 44rpx;
+  background: var(--fill-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64rpx;
+  color: var(--t2);
+}
+
+.empty-title {
+  font-size: 38rpx;
+  font-weight: 700;
+  margin-top: 36rpx;
+  color: var(--t1);
+}
+
+.empty-desc {
+  font-size: 28rpx;
+  line-height: 42rpx;
+  color: var(--t2);
+  margin-top: 14rpx;
+}
+
+.empty-action {
+  margin-top: 40rpx;
+}
+
+@keyframes sk-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.sk {
+  background: var(--skeleton);
+  animation: sk-pulse 1.4s ease-in-out infinite;
+}
+
+/* 通用骨架屏占位 */
+.sk-poster {
+  width: 100%;
+  padding-top: 133.33%;
+  border-radius: 24rpx;
+}
+
+.sk-line {
+  height: 24rpx;
+  border-radius: 10rpx;
+  margin-top: 16rpx;
+  width: 84%;
+}
+
+.sk-line.short {
+  width: 52%;
+  height: 20rpx;
+  margin-top: 10rpx;
+}
+
+.sk-pill {
+  height: 54rpx;
+  width: 120rpx;
+  border-radius: 28rpx;
+  flex-shrink: 0;
+}
+
+/* 全局优雅弹簧动效 */
+@keyframes lg-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lg-sheet-up {
+  from { opacity: 0.4; transform: translate3d(0, 120rpx, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lg-pop-in {
+  from { opacity: 0; transform: scale(0.92) translate3d(0, 24rpx, 0); }
+  to { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+.tile, .hero-card, .grid-card, .play-cta, .icon-action, .primary-cta, .secondary-cta {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+.tile-hover, .card-hover {
+  transform: scale(0.975);
+  opacity: 0.9;
+}

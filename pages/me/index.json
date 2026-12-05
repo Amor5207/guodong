@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "lg-navbar": "/components/navbar/index",
+    "poster-tile": "/components/poster-tile/index"
+  },
+  "enablePullDownRefresh": true
+}

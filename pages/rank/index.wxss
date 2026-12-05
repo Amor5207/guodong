@@ -1,0 +1,9 @@
+.rank-tabs-wrap {
+  padding-top: 14rpx;
+}
+
+.sk-tabs {
+  display: flex;
+  gap: 20rpx;
+  padding: 10rpx var(--g);
+}

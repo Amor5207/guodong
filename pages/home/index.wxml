@@ -1,0 +1,134 @@
+<view class="page-root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <lg-navbar brand="{{true}}" showSearchBar="{{true}}" searchPlaceholder="搜索短剧、演员或题材" theme="{{theme}}" />
+
+  <!-- 今日推荐 Hero 轮播 / 骨架屏 -->
+  <view class="hero-wrap">
+    <view wx:if="{{loadingHero && !heroItems.length}}" class="hero-skeleton sk"></view>
+    <block wx:elif="{{heroItems.length}}">
+      <swiper
+        class="hero-swiper"
+        previous-margin="40rpx"
+        next-margin="84rpx"
+        circular="{{false}}"
+        bindchange="onHeroChange"
+      >
+        <swiper-item wx:for="{{heroItems}}" wx:key="id" class="hero-slide">
+          <view class="hero-card" hover-class="card-hover" hover-stay-time="80" data-index="{{index}}" bindtap="onOpenDetail">
+            <image class="hero-img" src="{{item.coverLarge || item.cover}}" mode="aspectFill" />
+            <view class="hero-shade"></view>
+            <view class="hero-info">
+              <view class="hero-tag">
+                <image class="tag-ic" src="/assets/icons/sparkle-white.png" mode="aspectFit" />
+                <text>今日推荐</text>
+              </view>
+              <view class="hero-title">{{item.title}}</view>
+              <view class="hero-meta">
+                {{item.count ? '全 ' + item.count + ' 集' : ''}}{{item.count && item.heat ? ' · ' : ''}}{{item.heat}}
+              </view>
+              <view class="hero-actions">
+                <view class="btn btn-light hero-btn" hover-class="btn-hover" data-index="{{index}}" catchtap="onPlayHero">
+                  <image class="btn-ic" src="/assets/icons/play-ink.png" mode="aspectFit" />
+                  <text>{{item.lastEpisode ? '继续第 ' + item.lastEpisode + ' 集' : '立即观看'}}</text>
+                </view>
+                <view class="btn btn-glass hero-btn" hover-class="btn-hover" data-index="{{index}}" catchtap="onOpenDetail">
+                  <text>详情</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view class="hero-dots">
+        <view wx:for="{{heroItems}}" wx:key="id" class="dot {{heroIndex === index ? 'on' : ''}}"></view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 继续观看 -->
+  <view wx:if="{{continueItems.length}}" class="section">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <text class="section-title">继续观看</text>
+      </view>
+      <text class="section-link" bindtap="onGoMe">全部</text>
+    </view>
+    <scroll-view scroll-x class="rail-scroll" show-scrollbar="{{false}}">
+      <view class="rail-inner">
+        <view wx:for="{{continueItems}}" wx:key="id" class="rail-item">
+          <poster-tile item="{{item}}" badge="{{item.badge}}" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 热播榜 TOP 10 -->
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <text class="section-title">热播榜</text>
+        <text class="section-sub">TOP 10</text>
+      </view>
+      <text class="section-link" data-board="ranklist_hot_sc" data-title="热播榜" bindtap="onOpenBoard">更多</text>
+    </view>
+    <scroll-view scroll-x class="rail-scroll" show-scrollbar="{{false}}">
+      <view wx:if="{{!hotItems.length && loadingHero}}" class="rail-inner">
+        <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="rail-rank-item">
+          <view class="sk-poster sk"></view>
+          <view class="sk-line sk"></view>
+          <view class="sk-line short sk"></view>
+        </view>
+      </view>
+      <view wx:else class="rail-inner">
+        <view wx:for="{{hotItems}}" wx:key="id" class="rail-rank-item">
+          <poster-tile item="{{item}}" rank="{{index + 1}}" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 新剧上线 -->
+  <view wx:if="{{newItems.length || loadingHero}}" class="section">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <text class="section-title">新剧上线</text>
+      </view>
+      <text class="section-link" data-board="ranklist_new_rank_sc" data-title="新剧上线" bindtap="onOpenBoard">更多</text>
+    </view>
+    <scroll-view scroll-x class="rail-scroll" show-scrollbar="{{false}}">
+      <view wx:if="{{!newItems.length && loadingHero}}" class="rail-inner">
+        <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="rail-item">
+          <view class="sk-poster sk"></view>
+          <view class="sk-line sk"></view>
+        </view>
+      </view>
+      <view wx:else class="rail-inner">
+        <view wx:for="{{newItems}}" wx:key="id" class="rail-item">
+          <poster-tile item="{{item}}" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 为你推荐 -->
+  <view class="section">
+    <view class="section-head">
+      <view class="section-title-wrap">
+        <text class="section-title">为你推荐</text>
+      </view>
+    </view>
+    <view wx:if="{{!recItems.length && loadingHero}}" class="grid-3">
+      <view wx:for="{{[1,2,3,4,5,6]}}" wx:key="*this">
+        <view class="sk-poster sk"></view>
+        <view class="sk-line sk"></view>
+        <view class="sk-line short sk"></view>
+      </view>
+    </view>
+    <view wx:else class="grid-3">
+      <poster-tile wx:for="{{recItems}}" wx:key="id" item="{{item}}" />
+    </view>
+    <view class="list-end">
+      <text wx:if="{{loadingRec}}">正在加载更多短剧...</text>
+      <text wx:elif="{{!hasMore && recItems.length}}">已经到底啦</text>
+    </view>
+  </view>
+</view>

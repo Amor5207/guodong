@@ -1,0 +1,17 @@
+<view class="page-root no-tab {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <lg-navbar title="{{title}}" showBack="{{true}}" showSearchBar="{{true}}" searchPlaceholder="搜索短剧" theme="{{theme}}" />
+  <view wx:if="{{!items.length && loading}}" class="grid-3" style="margin-top: 24rpx;">
+    <view wx:for="{{[1,2,3,4,5,6,7,8,9]}}" wx:key="*this">
+      <view class="sk-poster sk"></view>
+      <view class="sk-line sk"></view>
+      <view class="sk-line short sk"></view>
+    </view>
+  </view>
+  <view wx:else class="grid-3" style="margin-top: 24rpx;">
+    <poster-tile wx:for="{{items}}" wx:key="id" item="{{item}}" />
+  </view>
+  <view class="list-end">
+    <text wx:if="{{loading && items.length}}">正在加载更多...</text>
+    <text wx:elif="{{!hasMore && items.length}}">已经到底啦</text>
+  </view>
+</view>

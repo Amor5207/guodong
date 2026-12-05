@@ -1,0 +1,46 @@
+<view
+  class="navbar-fixed {{theme === 'dark' ? 'dark' : ''}} {{transparent ? 'transparent' : ''}}"
+  style="height: {{navTotalHeight}}px;"
+>
+  <view
+    class="navbar-capsule-row"
+    style="top: {{menuTop}}px; height: {{menuHeight}}px; padding-right: {{menuRightPadding}}px;"
+  >
+    <view wx:if="{{showBack}}" class="nav-back-btn" hover-class="nav-hover" bindtap="onBack">
+      <image class="nav-ic-img" src="/assets/icons/back-{{theme === 'dark' ? 'white' : 'ink'}}.png" mode="aspectFit" />
+    </view>
+
+    <!-- 首页：Logo + 绿果 + 融合式方角搜索框 -->
+    <view wx:if="{{brand && showSearchBar}}" class="brand-search-combo">
+      <view class="brand-chip">
+        <image class="brand-logo" src="/assets/logo.png" mode="aspectFit" />
+        <text class="brand-text">绿果</text>
+      </view>
+      <view class="brand-divider"></view>
+      <view class="combo-search" hover-class="nav-search-hover" bindtap="onSearch">
+        <image class="search-pill-ic" src="/assets/icons/search-muted.png" mode="aspectFit" />
+        <text class="search-pill-text">{{searchPlaceholder}}</text>
+      </view>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{brand}}" class="brand-chip standalone">
+        <image class="brand-logo" src="/assets/logo.png" mode="aspectFit" />
+        <text class="brand-text">绿果短剧</text>
+      </view>
+      <text wx:elif="{{title}}" class="bar-title {{showSearchBar ? 'compact' : 'grow'}}">{{title}}</text>
+
+      <!-- 其他页：方角圆润搜索框 -->
+      <view
+        wx:if="{{showSearchBar}}"
+        class="nav-search-box"
+        hover-class="nav-search-hover"
+        bindtap="onSearch"
+      >
+        <image class="search-pill-ic" src="/assets/icons/search-muted.png" mode="aspectFit" />
+        <text class="search-pill-text">{{searchPlaceholder}}</text>
+      </view>
+    </block>
+  </view>
+</view>
+<view wx:if="{{!transparent}}" style="height: {{navTotalHeight}}px;"></view>

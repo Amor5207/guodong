@@ -1,0 +1,115 @@
+<view class="page-root no-tab {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <!-- 顶部返回箭头 + 方角搜索框 -->
+  <view class="search-nav" style="height: {{navTotalHeight}}px;">
+    <view class="search-nav-inner" style="top: {{menuTop}}px; height: {{menuHeight}}px; padding-right: {{menuRightPadding}}px;">
+      <view class="s-back" hover-class="s-dim" bindtap="onBack">
+        <image class="s-back-ic" src="/assets/icons/back-{{theme === 'dark' ? 'white' : 'ink'}}.png" mode="aspectFit" />
+      </view>
+      <view class="search-field">
+        <image class="s-ic" src="/assets/icons/search-muted.png" mode="aspectFit" />
+        <input
+          class="search-input"
+          placeholder="搜索短剧 / 演员"
+          value="{{keyword}}"
+          focus="{{true}}"
+          confirm-type="search"
+          bindinput="onInput"
+          bindconfirm="onConfirm"
+        />
+        <view wx:if="{{keyword}}" class="s-clear" bindtap="onClearInput">
+          <image class="s-clear-ic" src="/assets/icons/close-ink.png" mode="aspectFit" />
+        </view>
+      </view>
+    </view>
+  </view>
+  <view style="height: {{navTotalHeight}}px;"></view>
+
+  <!-- 实时联想 -->
+  <view wx:if="{{suggests.length && !submitted}}" class="suggest-list">
+    <view
+      wx:for="{{suggests}}"
+      wx:key="*this"
+      class="sug-row"
+      data-word="{{item}}"
+      bindtap="onTapWord"
+    >
+      <image class="s-ic" src="/assets/icons/search-muted.png" mode="aspectFit" />
+      <text class="sug-text">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 最近搜索 & 大家在搜 -->
+  <block wx:elif="{{!submitted}}">
+    <view wx:if="{{recent.length}}" class="recent-wrap">
+      <view class="sub-head">
+        <text class="sub-title">最近搜索</text>
+        <text class="sub-action" bindtap="onClearRecent">清除</text>
+      </view>
+      <view class="recent-chips">
+        <view
+          wx:for="{{recent}}"
+          wx:key="*this"
+          class="chip"
+          data-word="{{item}}"
+          bindtap="onTapWord"
+        >{{item}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{visibleHot.length}}" class="hot-wrap">
+      <view class="sub-head">
+        <text class="sub-title">大家在搜</text>
+        <text wx:if="{{hotItems.length > 10}}" class="sub-action" bindtap="onSwapHot">换一批</text>
+      </view>
+      <view class="hot-list">
+        <view
+          wx:for="{{visibleHot}}"
+          wx:key="id"
+          class="hot-row"
+          data-index="{{index}}"
+          bindtap="onTapHotItem"
+        >
+          <text class="hot-rank {{hotPage * 10 + index < 3 ? 'top' : ''}}">{{hotPage * 10 + index + 1}}</text>
+          <text class="hot-title">{{item.title}}</text>
+          <text wx:if="{{item.heat}}" class="hot-heat">{{item.heat}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 三列海报卡片网格搜索结果（点击进详情页） -->
+  <block wx:else>
+    <view wx:if="{{loading && !results.length}}" class="res-grid">
+      <view wx:for="{{[1,2,3,4,5,6,7,8,9]}}" wx:key="*this" class="grid-card">
+        <view class="grid-poster sk"></view>
+        <view class="sk-line sk" style="width:88%;margin-top:12rpx"></view>
+        <view class="sk-line short sk" style="width:52%;margin-top:8rpx"></view>
+      </view>
+    </view>
+    <view wx:elif="{{results.length}}" class="res-grid">
+      <view
+        wx:for="{{results}}"
+        wx:key="id"
+        class="grid-card"
+        hover-class="s-dim"
+        data-index="{{index}}"
+        bindtap="onTapResult"
+      >
+        <view class="grid-poster-wrap">
+          <image class="grid-poster" src="{{item.cover}}" mode="aspectFill" lazy-load="true" />
+          <text wx:if="{{item.count}}" class="grid-badge">全{{item.count}}集</text>
+        </view>
+        <text class="grid-title">{{item.title}}</text>
+        <text wx:if="{{item.heat}}" class="grid-meta">{{item.heat}}</text>
+      </view>
+    </view>
+    <view wx:elif="{{!loading}}" class="empty-box">
+      <view class="empty-title">没有找到相关短剧</view>
+      <view class="empty-desc">换个关键词试试看</view>
+    </view>
+    <view class="list-end">
+      <text wx:if="{{loading && results.length}}">正在加载更多...</text>
+      <text wx:elif="{{!hasMore && results.length}}">已显示全部结果</text>
+    </view>
+  </block>
+</view>

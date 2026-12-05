@@ -1,0 +1,34 @@
+<view class="page-root {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <lg-navbar title="榜单" showSearchBar="{{true}}" searchPlaceholder="搜索热播短剧" theme="{{theme}}" />
+  <view class="rank-tabs-wrap">
+    <view wx:if="{{!boards.length && loading}}" class="sk-tabs">
+      <view wx:for="{{[1,2,3,4]}}" wx:key="*this" class="sk-pill sk"></view>
+    </view>
+    <scroll-view wx:else scroll-x class="tabs-scroll" show-scrollbar="{{false}}">
+      <view class="tabs-inner">
+        <view
+          wx:for="{{boards}}"
+          wx:key="id"
+          class="tab-item {{activeBoard === item.id ? 'on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onSelectBoard"
+        >{{item.label}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{!items.length && loading}}" class="grid-3" style="margin-top: 24rpx;">
+    <view wx:for="{{[1,2,3,4,5,6,7,8,9]}}" wx:key="*this">
+      <view class="sk-poster sk"></view>
+      <view class="sk-line sk"></view>
+      <view class="sk-line short sk"></view>
+    </view>
+  </view>
+  <view wx:else class="grid-3" style="margin-top: 24rpx;">
+    <poster-tile wx:for="{{items}}" wx:key="id" item="{{item}}" />
+  </view>
+  <view class="list-end">
+    <text wx:if="{{loading && items.length}}">正在加载更多...</text>
+    <text wx:elif="{{!hasMore && items.length}}">已加载全部榜单</text>
+  </view>
+</view>

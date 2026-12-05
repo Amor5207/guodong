@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "poster-tile": "/components/poster-tile/index"
+  }
+}
